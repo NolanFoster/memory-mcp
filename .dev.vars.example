@@ -1,0 +1,25 @@
+# Copy to `.dev.vars` for local `wrangler dev` (never commit `.dev.vars`).
+# Choose one auth mode, or combine static gateway + JWT for hybrid setups.
+
+# --- (a) OAuth 2.1 / OIDC multi-user (JWKS) ---
+# OAUTH_ISSUER=https://auth.example.com
+# OAUTH_AUTHORIZATION_SERVERS=https://auth.example.com
+# OAUTH_JWKS_URL=https://auth.example.com/jwks.json
+# OAUTH_AUDIENCE=https://memory.example.com/mcp
+# OAUTH_SCOPES=mcp:read,mcp:write
+# OAUTH_REQUIRED_SCOPES=mcp:read
+# Optional: OAUTH_RESOURCE=https://memory.example.com/mcp
+# Optional: JWT_OWNER_CLAIM=sub
+
+# --- (b) HS256 JWT auth server ---
+# JWT_SECRET=replace-with-long-random-secret
+# JWT_ISSUER=https://auth.example.com
+# JWT_AUDIENCE=memory-mcp
+# Optional aliases: OAUTH_ISSUER / OAUTH_AUDIENCE
+# Optional: JWT_OWNER_CLAIM=sub
+
+# --- (c) Single-user / trusted-gateway static bearer ---
+AUTH_TOKEN=dev-token-change-me
+# Optional alias:
+# MEMORY_MCP_TOKEN=dev-token-change-me
+# X-Memory-Owner is ONLY honored for static gateway tokens, never for end-user JWTs.

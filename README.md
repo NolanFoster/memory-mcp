@@ -25,7 +25,7 @@ Every tool returns actionable messages (what happened, what to do next) and prog
 
 ```
 MCP client ──Streamable HTTP──▶ Worker (/mcp)
-                                   │ bearer auth
+                                   │ OAuth JWT or static bearer
                                    ▼
                             MemoryOwner DO (per owner)
                                    │
@@ -38,7 +38,7 @@ MCP client ──Streamable HTTP──▶ Worker (/mcp)
 - **Core** (`src/core`): tiers, scopes, ranking, TTL defaults, duplicate hashing, optimistic concurrency — no Cloudflare imports.
 - **Storage**: in-memory (tests) or Durable Object SQLite + FTS5 (production).
 - **Worker**: Hono + `@modelcontextprotocol/sdk` `WebStandardStreamableHTTPServerTransport`.
-- **Auth**: `AUTH_TOKEN` / `MEMORY_MCP_TOKEN` bearer secret. Optional Cloudflare Access or OAuth can sit in front; pass `X-Memory-Owner` for multi-tenant routing.
+- **Auth**: OAuth 2.1 / OIDC JWTs (JWKS or HS256) with strict per-user Durable Object isolation, or a static `AUTH_TOKEN` for single-user / trusted gateways.
 
 ## Memory model
 
@@ -91,24 +91,61 @@ Optional `ttlSeconds` / `noExpire` on write; `clearTtl` / `ttlSeconds` on `revis
 | `checkpoint` | Fast scratchpad save (24h TTL by default) |
 | `review` | Paginated audit by scope/tier/pinned/expiring |
 
-## Deploy
+## Authentication
 
-1. Click **Deploy to Cloudflare** above (or clone and `npm run deploy`).
-2. Set the auth secret:
+Three supported modes (see `.dev.vars.example` and [SECURITY.md](./SECURITY.md)):
+
+### (a) OAuth 2.1 / OIDC multi-user (JWKS)
+
+```bash
+npx wrangler secret put OAUTH_ISSUER          # https://auth.example.com
+# optional explicit JWKS (otherwise discovered from OIDC / OAuth AS metadata):
+npx wrangler secret put OAUTH_JWKS_URL
+npx wrangler secret put OAUTH_AUDIENCE        # expected aud claim
+```
+
+When `OAUTH_ISSUER` or `OAUTH_AUTHORIZATION_SERVERS` is set, the Worker serves RFC 9728 metadata:
+
+- `GET /.well-known/oauth-protected-resource`
+- `GET /.well-known/oauth-protected-resource/mcp`
+
+Unauthenticated `/mcp` responses include:
+
+```http
+WWW-Authenticate: Bearer resource_metadata="https://<worker>/.well-known/oauth-protected-resource"
+```
+
+Verified JWTs (RS256 / ES256 / PS256 / EdDSA) map each user to their own Durable Object via the `sub` claim (`JWT_OWNER_CLAIM` to override). **`X-Memory-Owner` is ignored** in JWT mode.
+
+### (b) HS256 JWT auth server
+
+```bash
+npx wrangler secret put JWT_SECRET
+npx wrangler secret put JWT_ISSUER      # or OAUTH_ISSUER
+npx wrangler secret put JWT_AUDIENCE    # or OAUTH_AUDIENCE
+```
+
+Same isolation rules as JWKS mode. `alg: "none"` and algorithm-confusion attempts are rejected.
+
+### (c) Single-user / trusted-gateway static bearer
 
 ```bash
 npx wrangler secret put AUTH_TOKEN
 ```
 
-3. Point your MCP client at `https://<your-worker>.workers.dev/mcp` with `Authorization: Bearer <token>`.
+Optional `X-Memory-Owner: <id>` is honored **only** for static gateway tokens (never for end-user JWTs).
+
+## Deploy
+
+1. Click **Deploy to Cloudflare** above (or clone and `npm run deploy`).
+2. Configure one of the auth modes above.
+3. Point your MCP client at `https://<your-worker>.workers.dev/mcp` with a bearer token or OAuth client flow.
 
 Health check (no auth): `GET /health`.
 
-> Optional frontends: put the Worker behind **Cloudflare Access**, or terminate OAuth at a gateway and forward a service bearer token. For multiple logical owners behind one deployment, send `X-Memory-Owner: <id>`.
-
 ## MCP client config
 
-### Cursor
+### Cursor (static token)
 
 ```json
 {
@@ -123,18 +160,17 @@ Health check (no auth): `GET /health`.
 }
 ```
 
+OAuth-capable MCP clients discover the authorization server from `401` + `/.well-known/oauth-protected-resource` when OAuth mode is configured.
+
 ### Claude Desktop (custom connector / remote MCP)
 
-Use the Streamable HTTP URL `https://<your-worker>.workers.dev/mcp` with header:
-
-```http
-Authorization: Bearer <AUTH_TOKEN>
-```
+Use the Streamable HTTP URL `https://<your-worker>.workers.dev/mcp` with a bearer JWT or static token.
 
 ### Generic Streamable HTTP
 
 ```bash
 curl -s https://<your-worker>.workers.dev/health
+curl -s https://<your-worker>.workers.dev/.well-known/oauth-protected-resource
 # MCP JSON-RPC over Streamable HTTP at /mcp with bearer auth
 ```
 
@@ -142,8 +178,8 @@ curl -s https://<your-worker>.workers.dev/health
 
 ```bash
 npm install
-cp .env.example .dev.vars   # set AUTH_TOKEN
-npm run dev                 # wrangler dev → http://127.0.0.1:8787
+cp .dev.vars.example .dev.vars   # configure auth mode
+npm run dev                      # wrangler dev → http://127.0.0.1:8787
 ```
 
 ```bash
@@ -161,16 +197,19 @@ npm run check
 src/core/           Storage-agnostic memory engine
 src/storage/        Durable Object SQLite + FTS5 adapter
 src/mcp/            MCP tool registration (LLM-first surface)
+src/oauth/          JWT verification + RFC 9728 metadata
 src/owner.ts        MemoryOwner Durable Object
-src/index.ts        Worker entry (auth, /health, /mcp)
+src/auth.ts         Auth orchestration (static + JWT)
+src/index.ts        Worker entry (auth, /health, /mcp, well-known)
 tests/              Unit + MCP integration tests
 ```
 
 ## Security
 
 - Never commit secrets or Cloudflare account IDs.
-- Rotate `AUTH_TOKEN` if exposed.
-- See [SECURITY.md](./SECURITY.md) for reporting vulnerabilities.
+- Prefer JWT/OAuth mode for multi-user deployments; static tokens are for single-user or trusted gateways only.
+- Rotate `AUTH_TOKEN` / `JWT_SECRET` / signing keys if exposed.
+- See [SECURITY.md](./SECURITY.md) for auth mode details and vulnerability reporting.
 
 ## Contributing
 
