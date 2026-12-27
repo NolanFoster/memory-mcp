@@ -1,0 +1,33 @@
+/**
+ * memory-mcp — Cloudflare Workers remote MCP server
+ *
+ * Deploy secrets after first deploy (never commit them):
+ *   npx wrangler secret put AUTH_TOKEN
+ *
+ * Optional: MEMORY_MCP_TOKEN is accepted as an alias for AUTH_TOKEN at runtime.
+ * No account IDs or secrets belong in this file.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "memory-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MEMORY_OWNER",
+        "class_name": "MemoryOwner"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["MemoryOwner"]
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
