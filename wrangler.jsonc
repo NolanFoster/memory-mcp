@@ -1,10 +1,21 @@
 /**
  * memory-mcp — Cloudflare Workers remote MCP server
  *
- * Deploy secrets after first deploy (never commit them):
- *   npx wrangler secret put AUTH_TOKEN
+ * Auth (set via `wrangler secret put` / `.dev.vars` — never commit secrets):
  *
- * Optional: MEMORY_MCP_TOKEN is accepted as an alias for AUTH_TOKEN at runtime.
+ * (a) OAuth 2.1 / OIDC multi-user (JWKS):
+ *     OAUTH_ISSUER, optional OAUTH_JWKS_URL, OAUTH_AUDIENCE,
+ *     OAUTH_AUTHORIZATION_SERVERS, OAUTH_SCOPES, OAUTH_REQUIRED_SCOPES
+ *     → serves /.well-known/oauth-protected-resource (RFC 9728)
+ *     → owner id from verified JWT `sub` (or JWT_OWNER_CLAIM)
+ *
+ * (b) HS256 JWT auth server:
+ *     JWT_SECRET, JWT_ISSUER (or OAUTH_ISSUER), JWT_AUDIENCE (or OAUTH_AUDIENCE)
+ *
+ * (c) Single-user / trusted gateway static bearer:
+ *     AUTH_TOKEN (or MEMORY_MCP_TOKEN)
+ *     X-Memory-Owner is ONLY honored for static tokens, never for end-user JWTs.
+ *
  * No account IDs or secrets belong in this file.
  */
 {

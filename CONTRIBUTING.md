@@ -6,7 +6,7 @@ Thanks for helping improve this project.
 
 1. Fork and clone the repository.
 2. Install dependencies with `npm install`.
-3. Copy `.env.example` to `.dev.vars` and set a local `AUTH_TOKEN`.
+3. Copy `.dev.vars.example` to `.dev.vars` and configure an auth mode (static token and/or JWT/OAuth).
 4. Run `npm run dev` for a local Worker, or `npm test` / `npm run typecheck` / `npm run lint`.
 
 Please keep changes focused. The storage-agnostic core (`src/core`) should stay free of Cloudflare-specific imports so it remains testable and portable.
