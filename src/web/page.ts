@@ -1,7 +1,7 @@
 /** The "My memories" page: one self-contained document, no external assets. */
 
 const STYLE = String.raw`
-:root { color-scheme:light dark; --blur:blur(18px) saturate(1.8); --bg:#e5ebf8; --a:#bccffa; --b:#dccdf5; --c:#c6e6f3; --ink:#11131a; --muted:#444b5c; --line:rgb(255 255 255 / .75); --rule:rgb(25 40 90 / .16); --edge:#687087;
+:root { color-scheme:light dark; --bg:#e5ebf8; --a:#bccffa; --b:#dccdf5; --c:#c6e6f3; --ink:#11131a; --muted:#444b5c; --line:rgb(255 255 255 / .75); --rule:rgb(25 40 90 / .16); --edge:#687087;
   --paper:rgb(255 255 255 / .66); --clear:rgb(255 255 255 / .42); --hover:rgb(255 255 255 / .72); --well:rgb(255 255 255 / .6); --code:rgb(25 40 90 / .07); --drop:rgb(25 40 90 / .14); --sink:rgb(25 40 90 / .2);
   --band:rgb(24 58 160 / .84); --band-solid:#1b3b9f; --band-edge:rgb(255 255 255 / .35); --go:rgb(34 78 205 / .9); --go-on:rgb(26 64 178 / .94); --go-edge:rgb(24 58 160 / .6); --glow:rgb(24 58 160 / .28); --accent:#1a41b5; --danger:#a51f14; --stop:rgb(184 40 28 / .92); --stop-on:rgb(168 32 22 / .96); --stop-edge:#a3221a; --mark:#ffe58a;
   --sticky:rgb(255 236 160 / .72); --float:rgb(255 255 255 / .82);
@@ -12,7 +12,7 @@ const STYLE = String.raw`
   --band:rgb(28 52 130 / .84); --band-solid:#1c3482; --band-edge:rgb(255 255 255 / .2); --go-edge:rgb(150 180 255 / .5); --glow:rgb(0 0 0 / .4); --accent:#a3bcff; --danger:#ffa198; --stop:rgb(184 40 28 / .92); --stop-on:rgb(168 32 22 / .96); --stop-edge:#e8604f; --mark:#665200;
   --sticky:rgb(94 78 20 / .6); --float:rgb(24 29 42 / .88);
   --rim:inset 0 1px 1px rgb(255 255 255 / .28),inset 1px 0 1px rgb(255 255 255 / .1),inset -1px -1px 1px rgb(255 255 255 / .1),inset 0 -8px 14px -10px rgb(255 255 255 / .16); } }
-@media (prefers-reduced-transparency:reduce) { :root { --blur:none; --paper:#fcfdff; --clear:#fff; --well:#fff; --hover:#eef1f9; --band:#1b3b9f; --go:#224ecd; --stop:#b8281c; --sticky:#fff3c4; --float:#fff; } }
+@media (prefers-reduced-transparency:reduce) { :root { --paper:#fcfdff; --clear:#fff; --well:#fff; --hover:#eef1f9; --band:#1b3b9f; --go:#224ecd; --stop:#b8281c; --sticky:#fff3c4; --float:#fff; } }
 @media (prefers-reduced-transparency:reduce) and (prefers-color-scheme:dark) { :root { --paper:#1a1f2c; --clear:#2a3040; --well:#0c0f17; --hover:#353c4e; --band:#1c3482; --sticky:#2c2818; --float:#1a1f2c; } }
 @media (prefers-contrast:more) { :root { --edge:var(--ink); --line:var(--ink); --muted:var(--ink); } }
 * { box-sizing:border-box; min-width:0; }
@@ -43,7 +43,7 @@ button:disabled { opacity:.55; cursor:default; }
 input,textarea { width:100%; min-height:48px; padding:10px 18px; border:1px solid var(--edge); border-radius:24px; background:var(--well); box-shadow:inset 0 1px 4px var(--sink); }
 textarea { border-radius:20px; }
 input::placeholder { color:var(--muted); opacity:1; }
-.top { background:var(--band); color:#fff; border:1px solid var(--band-edge); box-shadow:var(--tint-rim),0 8px 24px var(--glow); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
+.top { background:var(--band); color:#fff; border:1px solid var(--band-edge); box-shadow:var(--tint-rim),0 8px 24px var(--glow); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8); }
 .top :focus-visible { outline-color:#fff; }
 .top button { background:rgb(255 255 255 / .1); border-color:rgb(255 255 255 / .3); box-shadow:inset 0 1px 1px rgb(255 255 255 / .5); padding-inline:16px; }
 .top button:not(:disabled):hover { background:rgb(255 255 255 / .04); }
@@ -54,7 +54,7 @@ h1 { font-size:clamp(1.5rem,5vw,2rem); line-height:1.1; letter-spacing:-.02em; m
 /* The search field floats over the list. */
 .search { position:sticky; top:max(10px,env(safe-area-inset-top)); z-index:1; margin-top:12px; }
 .search .wrap { padding-inline:12px; max-width:820px; }
-.search input { background:var(--float); border-color:var(--edge); min-height:52px; padding-inline:22px; border-radius:26px; box-shadow:var(--rim),0 8px 24px var(--drop); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
+.search input { background:var(--float); border-color:var(--edge); min-height:52px; padding-inline:22px; border-radius:26px; box-shadow:var(--rim),0 8px 24px var(--drop); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8); }
 
 /* Filters: the chosen one fills with colour. */
 #types { display:flex; flex-wrap:wrap; gap:8px; padding-top:20px; }
@@ -102,7 +102,7 @@ textarea { display:block; min-height:150px; padding:12px 14px; resize:vertical; 
 #more { margin-block:16px 0; width:100%; }
 main { padding-bottom:96px; }
 #toast { position:fixed; z-index:2; inset-inline:0; bottom:max(20px,env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none; padding-inline:20px; }
-#toast span { background:rgb(14 20 24 / .8); color:#fff; border:1px solid rgb(255 255 255 / .25); border-radius:24px; padding:12px 20px; font-weight:600; box-shadow:inset 0 1px 1px rgb(255 255 255 / .45),0 8px 24px rgb(0 0 0 / .3); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
+#toast span { background:rgb(14 20 24 / .8); color:#fff; border:1px solid rgb(255 255 255 / .25); border-radius:24px; padding:12px 20px; font-weight:600; box-shadow:inset 0 1px 1px rgb(255 255 255 / .45),0 8px 24px rgb(0 0 0 / .3); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8); }
 #toast:empty { display:none; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 @media (forced-colors:active) { #types button[aria-pressed=true] { forced-color-adjust:none; background:Highlight; color:HighlightText; } #list li.pinned::before { background:Highlight; forced-color-adjust:none; } }
