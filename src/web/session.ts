@@ -92,15 +92,20 @@ function base64Url(bytes: Uint8Array): string {
 
 async function endpoints(env: WebEnv, fetchFn: Fetch): Promise<Endpoints> {
   const issuer = env.OAUTH_ISSUER!.trim().replace(/\/$/, "");
-  const res = await fetchFn(`${issuer}/.well-known/oauth-authorization-server`, {
-    headers: { accept: "application/json" },
-  });
-  if (!res.ok) throw new Error(`Authorization server metadata: HTTP ${res.status}`);
-  const body = (await res.json()) as Partial<Endpoints>;
-  if (!body.authorization_endpoint || !body.token_endpoint) {
-    throw new Error("Authorization server metadata is incomplete");
+  const errors: string[] = [];
+  for (const name of ["oauth-authorization-server", "openid-configuration"]) {
+    const res = await fetchFn(`${issuer}/.well-known/${name}`, {
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) {
+      errors.push(`${name}: HTTP ${res.status}`);
+      continue;
+    }
+    const body = (await res.json()) as Partial<Endpoints>;
+    if (body.authorization_endpoint && body.token_endpoint) return body as Endpoints;
+    errors.push(`${name}: missing endpoints`);
   }
-  return body as Endpoints;
+  throw new Error(`Could not discover sign-in endpoints (${errors.join("; ")})`);
 }
 
 function form(fields: Record<string, string>): RequestInit {

@@ -20,6 +20,7 @@ let jwks: unknown;
 let owners: Map<string, ReturnType<typeof createTestOwner>>;
 let tokenStatus: number;
 let grantScope: string;
+let oidcOnly: boolean;
 let requests: Array<{ url: string; body: URLSearchParams }>;
 
 function accessToken(scope = "memory:read memory:write", sub = "alice", exp = "10m") {
@@ -36,6 +37,9 @@ function accessToken(scope = "memory:read memory:write", sub = "alice", exp = "1
 const fakeFetch = async (url: string, init?: RequestInit): Promise<Response> => {
   requests.push({ url, body: new URLSearchParams(String(init?.body ?? "")) });
   if (url.endsWith("/jwks")) return Response.json(jwks);
+  if (oidcOnly && url.endsWith("/oauth-authorization-server")) {
+    return new Response(null, { status: 404 });
+  }
   if (url.includes("/.well-known/")) {
     return Response.json({
       jwks_uri: `${ISSUER}/jwks`,
@@ -92,6 +96,7 @@ beforeAll(async () => {
 beforeEach(() => {
   owners = new Map();
   tokenStatus = 200;
+  oidcOnly = false;
   grantScope = "memory:read memory:write";
   requests = [];
   resetJwksCache();
@@ -137,6 +142,12 @@ describe("My memories page", () => {
     for (const c of cookies) expect(c).toMatch(/^__Host-.*HttpOnly; Secure/);
     const exchange = requests.find((r) => r.url.endsWith("/token"))!.body;
     expect(exchange.get("code_verifier")).toBe(loginCookie.split(".")[1]);
+  });
+
+  it("signs in through an issuer that only publishes OIDC metadata", async () => {
+    oidcOnly = true;
+    const res = await call("/login");
+    expect(res.headers.get("location")).toContain(`${ISSUER}/authorize?`);
   });
 
   it("rejects a callback whose state does not match", async () => {
