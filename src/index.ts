@@ -9,6 +9,8 @@ import {
 import { createMemoryMcpServer, SERVER_NAME, SERVER_VERSION } from "./mcp/server.js";
 import type { OwnerApi } from "./mcp/tools.js";
 import { MemoryOwner } from "./owner.js";
+import { createWebRoutes } from "./web/routes.js";
+import { isWebConfigured } from "./web/session.js";
 
 export { MemoryOwner };
 
@@ -18,26 +20,35 @@ type AppEnv = {
 
 const app = new Hono<AppEnv>();
 
-app.use(
-  "*",
-  cors({
-    origin: "*",
-    allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
-    allowHeaders: [
-      "Content-Type",
-      "Authorization",
-      "mcp-session-id",
-      "Last-Event-ID",
-      "mcp-protocol-version",
-      "X-Memory-Owner",
-    ],
-    exposeHeaders: [
-      "mcp-session-id",
-      "mcp-protocol-version",
-      "WWW-Authenticate",
-    ],
-  }),
+const mcpCors = cors({
+  origin: "*",
+  allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+  allowHeaders: [
+    "Content-Type",
+    "Authorization",
+    "mcp-session-id",
+    "Last-Event-ID",
+    "mcp-protocol-version",
+    "X-Memory-Owner",
+  ],
+  exposeHeaders: [
+    "mcp-session-id",
+    "mcp-protocol-version",
+    "WWW-Authenticate",
+  ],
+});
+
+// The browser page uses cookies, so it gets no cross-origin access.
+app.use("*", (c, next) =>
+  /^\/memories(\/|$)/.test(c.req.path) ? next() : mcpCors(c, next),
 );
+
+function ownerStub(env: Env, ownerId: string): OwnerApi {
+  const id = env.MEMORY_OWNER.idFromName(ownerId);
+  return env.MEMORY_OWNER.get(id) as unknown as OwnerApi;
+}
+
+app.route("/memories", createWebRoutes<Env>(ownerStub));
 
 function authHint(env: Env): string {
   if (isOAuthDiscoveryConfigured(env)) {
@@ -58,6 +69,7 @@ app.get("/", (c) => {
       "LLM-first Memory MCP server — ranked, budgeted recall across procedural, scratchpad, semantic, and episodic tiers.",
     mcp: `${url.origin}/mcp`,
     health: `${url.origin}/health`,
+    memories: isWebConfigured(c.env) ? `${url.origin}/memories` : undefined,
     auth: authHint(c.env),
     oauth_protected_resource: isOAuthDiscoveryConfigured(c.env)
       ? `${url.origin}/.well-known/oauth-protected-resource`
@@ -110,8 +122,7 @@ async function handleMcp(c: {
     return auth.response;
   }
 
-  const id = c.env.MEMORY_OWNER.idFromName(auth.ownerId);
-  const stub = c.env.MEMORY_OWNER.get(id);
+  const stub = ownerStub(c.env, auth.ownerId);
 
   const transport = new WebStandardStreamableHTTPServerTransport({
     // Stateless JSON responses — durable state lives in MemoryOwner, not MCP sessions
@@ -120,7 +131,7 @@ async function handleMcp(c: {
   });
 
   const server = createMemoryMcpServer(
-    () => stub as unknown as OwnerApi,
+    () => stub,
     auth.permissions,
   );
   await server.connect(transport);
