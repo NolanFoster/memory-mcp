@@ -94,7 +94,7 @@ main { padding-bottom:96px; }
 #toast span { background:linear-gradient(#3a4150,#20242e); color:#fff; border:1px solid #0b0d12; border-radius:12px; padding:12px 18px; font-weight:600; box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 6px 16px rgb(0 0 0 / .35); }
 #toast:empty { display:none; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
-@media (forced-colors:active) { #types button[aria-pressed=true] { border:2px solid Highlight; } #list li.pinned::before { background:Highlight; forced-color-adjust:none; } }
+@media (forced-colors:active) { #types button[aria-pressed=true] { forced-color-adjust:none; background:Highlight; color:HighlightText; } #list li.pinned::before { background:Highlight; forced-color-adjust:none; } }
 `;
 
 const SCRIPT = String.raw`
