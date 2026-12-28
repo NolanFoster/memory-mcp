@@ -114,7 +114,7 @@ export function createMemoryMcpServer(
           "Fast scratchpad save for working state. Defaults to tier=scratchpad, scope=run " +
           "(or session), 24h TTL. Pass id + expectedVersion to update an existing checkpoint.",
         inputSchema: checkpointInputSchema,
-        annotations: { readOnlyHint: false, destructiveHint: false },
+        annotations: { readOnlyHint: false, destructiveHint: true },
       },
       async (args) => tools.checkpoint(args),
     );
