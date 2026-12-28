@@ -101,7 +101,7 @@ Three supported modes (see `.dev.vars.example` and [SECURITY.md](./SECURITY.md))
 npx wrangler secret put OAUTH_ISSUER          # https://auth.example.com
 # optional explicit JWKS (otherwise discovered from OIDC / OAuth AS metadata):
 npx wrangler secret put OAUTH_JWKS_URL
-npx wrangler secret put OAUTH_AUDIENCE        # expected aud claim
+npx wrangler secret put OAUTH_AUDIENCE        # expected aud claim; comma-separate several
 ```
 
 When `OAUTH_ISSUER` or `OAUTH_AUTHORIZATION_SERVERS` is set, the Worker serves RFC 9728 metadata:

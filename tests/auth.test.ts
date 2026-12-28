@@ -220,6 +220,21 @@ describe("HS256 JWT verification", () => {
     expect((await verifyJwt(arrayAudOk, env)).ok).toBe(true);
   });
 
+  it("accepts any listed audience and nothing else", async () => {
+    const both = {
+      ...env,
+      JWT_AUDIENCE: "https://a.example.com/mcp, https://b.example.com/mcp",
+    };
+    const check = async (aud?: string | string[]) =>
+      (await verifyJwt(await sign({ sub: "u", iss: env.JWT_ISSUER, ...(aud ? { aud } : {}) }), both)).ok;
+    expect(await check("https://a.example.com/mcp")).toBe(true);
+    expect(await check("https://b.example.com/mcp")).toBe(true);
+    expect(await check(["other", "https://b.example.com/mcp"])).toBe(true);
+    expect(await check("https://c.example.com/mcp")).toBe(false);
+    expect(await check(both.JWT_AUDIENCE)).toBe(false);
+    expect(await check()).toBe(false);
+  });
+
   it("rejects missing sub / owner claim", async () => {
     const token = await sign({
       iss: env.JWT_ISSUER,
