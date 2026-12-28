@@ -128,6 +128,15 @@ Set `OAUTH_SCOPES=memory:read,memory:write` to advertise and enforce per-token p
 
 Tools outside the granted scopes are not listed and cannot be called; a token with neither scope gets a `403 insufficient_scope`. A write-only client can still see existing content in duplicate and conflict responses. If `OAUTH_SCOPES` lists neither scope, every valid token has full access. Static tokens always have full access.
 
+#### "My memories" web page
+
+`/memories` lets users view, search, edit, pin, export and delete their own entries in a browser. It signs in through `OAUTH_ISSUER`, so it needs its own OAuth client there:
+
+1. Create a public client (`token_endpoint_auth_method: none`) with the redirect URI `https://<your-worker>/memories/callback`. If the issuer deletes idle self-registered clients, add this one directly instead.
+2. Set its id: `wrangler secret put WEB_CLIENT_ID`.
+
+The page is off until `WEB_CLIENT_ID` is set. Tokens are kept in `HttpOnly` cookies, and the read and write permissions above apply: without `memory:write` the page is view only.
+
 ### (b) HS256 JWT auth server
 
 ```bash

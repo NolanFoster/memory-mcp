@@ -38,6 +38,9 @@ declare global {
     JWT_AUDIENCE?: string;
     /** JWT claim used as Durable Object owner id (default: sub). */
     JWT_OWNER_CLAIM?: string;
+
+    /** OAuth client id of the "My memories" page. Unset disables the page. */
+    WEB_CLIENT_ID?: string;
   }
 }
 
