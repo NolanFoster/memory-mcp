@@ -23,7 +23,9 @@
   "name": "memory-mcp",
   "main": "src/index.ts",
   "compatibility_date": "2025-11-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: lets discovery/JWKS fetches reach an OAuth
+  // issuer that is another Worker on the same workers.dev account or zone.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "durable_objects": {
     "bindings": [
       {

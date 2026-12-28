@@ -12,6 +12,7 @@
  * include WWW-Authenticate resource_metadata for RFC 9728 discovery.
  */
 
+import { permissionsFor, type Permissions } from "./oauth/permissions.js";
 import {
   isJwtAuthConfigured,
   tokenLooksLikeJwt,
@@ -21,6 +22,7 @@ import {
 import {
   isOAuthDiscoveryConfigured,
   isProtectedResourceMetadataPath,
+  scopesSupported,
   type OAuthMetadataEnv,
 } from "./oauth/metadata.js";
 
@@ -35,6 +37,7 @@ export type AuthSuccess = {
   ok: true;
   ownerId: string;
   mode: "static" | "jwt";
+  permissions: Permissions;
 };
 
 export type AuthFailure = {
@@ -124,6 +127,24 @@ export function unauthorized(
   });
 }
 
+/** 403 step-up challenge (RFC 6750) for a valid token with no usable scope. */
+function insufficientScope(env: AuthEnv, request: Request): Response {
+  const scope = (scopesSupported(env) ?? []).join(" ");
+  return new Response(
+    JSON.stringify({
+      error: "insufficient_scope",
+      message: `Token grants no memory access. Reconnect and allow at least one of: ${scope}`,
+    }),
+    {
+      status: 403,
+      headers: {
+        "content-type": "application/json",
+        "www-authenticate": `Bearer error="insufficient_scope", scope="${scope}", resource_metadata="${resourceMetadataUrl(request)}"`,
+      },
+    },
+  );
+}
+
 function staticAuth(
   request: Request,
   env: AuthEnv,
@@ -136,6 +157,7 @@ function staticAuth(
     ok: true,
     ownerId: ownerFromStaticHeader(request),
     mode: "static",
+    permissions: permissionsFor(undefined, env),
   };
 }
 
@@ -197,7 +219,11 @@ export async function authenticate(
   if (jwtConfigured && tokenLooksLikeJwt(presented)) {
     const jwt = await verifyJwt(presented, env);
     if (jwt.ok) {
-      return { ok: true, ownerId: jwt.ownerId, mode: "jwt" };
+      const permissions = permissionsFor(jwt.scopes, env);
+      if (!permissions.read && !permissions.write) {
+        return { ok: false, response: insufficientScope(env, request) };
+      }
+      return { ok: true, ownerId: jwt.ownerId, mode: "jwt", permissions };
     }
     // If static token is also configured, allow a non-matching JWT-shaped
     // static secret only when it exactly equals the gateway token (rare).
