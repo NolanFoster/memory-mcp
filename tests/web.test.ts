@@ -118,6 +118,16 @@ describe("My memories page", () => {
     expect(await res.text()).toContain(`<script nonce="${nonce}">`);
   });
 
+  it("serves its font itself, cacheable for good", async () => {
+    const html = await (await call("/")).text();
+    const path = /href="\/memories([^"]+\.woff2)"/.exec(html)![1]!;
+    const res = await call(path);
+    expect(res.headers.get("content-type")).toBe("font/woff2");
+    expect(res.headers.get("cache-control")).toContain("immutable");
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect(new TextDecoder().decode(bytes.slice(0, 4))).toBe("wOF2");
+  });
+
   it("signs in with PKCE and keeps tokens in HttpOnly cookies", async () => {
     const login = await call("/login");
     const to = new URL(login.headers.get("location")!);

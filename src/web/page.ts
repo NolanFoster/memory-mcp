@@ -1,6 +1,7 @@
 /** The "My memories" page: one self-contained document, no external assets. */
 
 const STYLE = String.raw`
+@font-face { font-family:Geist; src:url(/memories/geist-1.woff2) format("woff2"); font-weight:100 900; font-display:swap; }
 :root { color-scheme:light dark; --bg:#e5ebf8; --a:#bccffa; --b:#dccdf5; --c:#c6e6f3; --ink:#11131a; --muted:#444b5c; --line:rgb(255 255 255 / .75); --rule:rgb(25 40 90 / .16); --edge:#687087;
   --paper:rgb(255 255 255 / .66); --clear:rgb(255 255 255 / .42); --hover:rgb(255 255 255 / .72); --well:rgb(255 255 255 / .6); --code:rgb(25 40 90 / .07); --drop:rgb(25 40 90 / .14); --sink:rgb(25 40 90 / .2);
   --band:rgb(24 58 160 / .84); --band-solid:#1b3b9f; --band-edge:rgb(255 255 255 / .35); --go:rgb(34 78 205 / .9); --go-on:rgb(26 64 178 / .94); --go-edge:rgb(24 58 160 / .6); --glow:rgb(24 58 160 / .28); --accent:#1a41b5; --danger:#a51f14; --stop:rgb(184 40 28 / .92); --stop-on:rgb(168 32 22 / .96); --stop-edge:#a3221a; --mark:#ffe58a;
@@ -18,7 +19,7 @@ const STYLE = String.raw`
 * { box-sizing:border-box; min-width:0; }
 [hidden] { display:none !important; }
 html { background:var(--bg); scroll-padding-top:96px; }
-body { margin:0; min-height:100vh; color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-tap-highlight-color:transparent; }
+body { margin:0; min-height:100vh; color:var(--ink); font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-tap-highlight-color:transparent; }
 /* Glass needs something to look through: a soft wash of colour behind everything.
    A fixed layer, because iOS ignores background-attachment. */
 body::before { content:""; position:fixed; inset:0; z-index:-1; background:radial-gradient(60vmax 50vmax at 8% 0%,var(--a),transparent),radial-gradient(55vmax 50vmax at 100% 25%,var(--b),transparent),radial-gradient(50vmax 45vmax at 30% 100%,var(--c),transparent); }
@@ -440,6 +441,7 @@ export function memoriesPage(nonce: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>My memories</title>
+<link rel="preload" href="/memories/geist-1.woff2" as="font" type="font/woff2" crossorigin>
 <style nonce="${nonce}">${STYLE}</style>
 </head>
 <body>

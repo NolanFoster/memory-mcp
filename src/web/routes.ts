@@ -4,6 +4,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { MemoryService } from "../core/memory-service.js";
 import type { OwnerApi } from "../mcp/tools.js";
+import { fontResponse } from "./font.js";
 import { memoriesPage } from "./page.js";
 import {
   beginLogin,
@@ -48,6 +49,9 @@ export function createWebRoutes<E extends WebEnv>(
     for (const value of cookies) c.header("set-cookie", value, { append: true });
   };
 
+  // Ahead of the middleware, which marks everything else as not to be cached.
+  web.get("/geist-1.woff2", () => fontResponse());
+
   web.use("*", async (c, next) => {
     if (!isWebConfigured(c.env)) return c.json({ error: "not_configured" }, 404);
     // SameSite does not cover sibling subdomains, so check the origin as well.
@@ -69,7 +73,7 @@ export function createWebRoutes<E extends WebEnv>(
     c.header(
       "content-security-policy",
       `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; ` +
-        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     );
     return c.html(memoriesPage(nonce));
   });
