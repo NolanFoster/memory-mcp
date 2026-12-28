@@ -34,7 +34,7 @@ export interface JwtAuthEnv extends JwksEnv {
   /** Preferred issuer claim; falls back to OAUTH_ISSUER. */
   JWT_ISSUER?: string;
   OAUTH_ISSUER?: string;
-  /** Preferred audience; falls back to OAUTH_AUDIENCE. */
+  /** Accepted audiences, comma-separated; falls back to OAUTH_AUDIENCE. */
   JWT_AUDIENCE?: string;
   OAUTH_AUDIENCE?: string;
   /** Claim used as Durable Object owner id (default: sub). */
@@ -110,12 +110,14 @@ function validateAudience(
   expected: string | undefined,
 ): string | null {
   if (!expected) return null;
+  // One per address this server is reached at.
+  const accepted = splitCsv(expected);
   const aud = payload.aud;
   if (typeof aud === "string") {
-    return aud === expected ? null : "Invalid token audience.";
+    return accepted.includes(aud) ? null : "Invalid token audience.";
   }
   if (Array.isArray(aud)) {
-    return aud.includes(expected) ? null : "Invalid token audience.";
+    return aud.some((a) => accepted.includes(a)) ? null : "Invalid token audience.";
   }
   return "Token is missing audience claim.";
 }
