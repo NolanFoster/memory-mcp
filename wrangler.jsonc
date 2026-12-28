@@ -42,5 +42,17 @@
   ],
   "observability": {
     "enabled": true
+  },
+  // Branch previews (`wrangler preview`, run by Workers Builds). Each gets its own
+  // empty storage. Without auth settings, /mcp refuses every request.
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "MEMORY_OWNER",
+          "class_name": "MemoryOwner"
+        }
+      ]
+    }
   }
 }
