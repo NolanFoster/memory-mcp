@@ -117,6 +117,17 @@ WWW-Authenticate: Bearer resource_metadata="https://<worker>/.well-known/oauth-p
 
 Verified JWTs (RS256 / ES256 / PS256 / EdDSA) map each user to their own Durable Object via the `sub` claim (`JWT_OWNER_CLAIM` to override). **`X-Memory-Owner` is ignored** in JWT mode.
 
+#### Read and write permissions
+
+Set `OAUTH_SCOPES=memory:read,memory:write` to advertise and enforce per-token permissions:
+
+| Scope | Tools |
+|-------|-------|
+| `memory:read` | `recall`, `review` |
+| `memory:write` | `remember`, `revise`, `forget`, `checkpoint` |
+
+Tools outside the granted scopes are not listed and cannot be called; a token with neither scope gets a `403 insufficient_scope`. A write-only client can still see existing content in duplicate and conflict responses. If `OAUTH_SCOPES` lists neither scope, every valid token has full access. Static tokens always have full access.
+
 ### (b) HS256 JWT auth server
 
 ```bash

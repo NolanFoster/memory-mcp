@@ -119,7 +119,10 @@ async function handleMcp(c: {
     enableJsonResponse: true,
   });
 
-  const server = createMemoryMcpServer(() => stub as unknown as OwnerApi);
+  const server = createMemoryMcpServer(
+    () => stub as unknown as OwnerApi,
+    auth.permissions,
+  );
   await server.connect(transport);
   return transport.handleRequest(c.req.raw);
 }

@@ -47,6 +47,7 @@ export type JwtVerifySuccess = {
   ok: true;
   payload: JWTPayload;
   ownerId: string;
+  scopes: string[];
   mode: "jwt";
 };
 
@@ -331,5 +332,11 @@ export async function verifyJwt(
     };
   }
 
-  return { ok: true, payload, ownerId, mode: "jwt" };
+  return {
+    ok: true,
+    payload,
+    ownerId,
+    scopes: extractScopes(payload),
+    mode: "jwt",
+  };
 }
